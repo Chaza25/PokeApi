@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Lista de Pokémon{% endblock %}
+
+{% block content %}
+
+<section>
+
+    <h2>Pokémon almacenados en la base de datos</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>URL</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for pokemon in pokemon_lista %}
+            <tr>
+                <td>{{ pokemon[0] }}</td>
+                <td>{{ pokemon[1] }}</td>
+                <td>
+                    <a href="{{ pokemon[2] }}" target="_blank">
+                        Ver API
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align:center;">
+                    No hay Pokémon almacenados.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</section>
+
+{% endblock %}
+
+<!-- <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segundo Parcial Programacion II</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <header>
+        <img src="../static/pokeapi.png" alt="Logo Pokemon">
+        <div>
+            <h1>Parcial PokeAPI</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/guardar_pokemon">Guardar Pokémon</a></li>
+                <li><a href="/listar_pokemon">Listar Pokémon</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <h2 id="title_lista">Pokémon almacenados en la base de datos</h2>
+            <table>
+                <thead>
+                    <tr id="title_lista">
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>URL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pokemon in pokemon_lista %}
+                    <tr>
+                        <td>{{ pokemon[0] }}</td>
+                        <td>{{ pokemon[1] }}</td>
+                        <td><a href="{{ pokemon[2] }}" target="_blank">{{ pokemon[2] }}</a></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" id="title_lista">No hay Pokémon almacenados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <footer>
+        <div>
+            <p>&copy; Copyright 2024</p>
+        </div>
+        <div>
+            <p>Designed by Agustin Chazarreta Cruz</p>
+        </div>
+        <div>
+            <p>Segundo Parcial de Programacion II</p>
+        </div>
+    </footer>
+</body>
+</html> -->

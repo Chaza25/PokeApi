@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}ABMC Pokémon{% endblock %}
+
+{% block content %}
+
+<section>
+
+    {% if mensaje %}
+        <p style="color: green; font-weight: bold;">{{ mensaje }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p style="color: red; font-weight: bold;">{{ error }}</p>
+    {% endif %}
+
+    {% if resultado %}
+        <p style="color: blue; font-weight: bold;">
+            ID: {{ resultado[0] }} | Nombre: {{ resultado[1] }}
+        </p>    
+    {% endif %}
+
+    <h2>ABMC - Gestión de Pokémon</h2>
+
+    <!-- SELECTOR -->
+    <form action="/abmc" method="post">
+        <input type="hidden" name="action" value="select">
+
+        <label>Operación:</label>
+
+        <select name="operation" required>
+            <option value="create">Alta (Crear)</option>
+            <option value="read">Consulta (Leer)</option>
+            <option value="update">Modificación (Actualizar)</option>
+            <option value="delete">Baja (Eliminar)</option>
+        </select>
+
+        <button type="submit">Seleccionar</button>
+    </form>
+
+    <hr>
+
+    <!-- CREATE -->
+    {% if operation == 'create' %}
+        <h3>Alta (Crear Pokémon)</h3>
+
+        <form action="/abmc" method="post">
+            <input type="hidden" name="operation" value="create">
+
+            <label>Nombre del Pokémon:</label>
+            <input type="text" name="pokemon-name" required>
+
+            <button type="submit">Crear</button>
+        </form>
+
+    {% elif operation == 'read' %}
+        <h3>Consulta (Leer Pokémon)</h3>
+
+        <form action="/abmc" method="post">
+            <input type="hidden" name="operation" value="read">
+
+            <label>ID del Pokémon:</label>
+            <input type="text" name="pokemon-id" required>
+
+            <button type="submit">Buscar</button>
+        </form>
+
+    {% elif operation == 'update' %}
+        <h3>Modificación</h3>
+
+        <form action="/abmc" method="post">
+            <input type="hidden" name="operation" value="update">
+
+            <label>ID:</label>
+            <input type="text" name="update-id" required>
+
+            <label>Nuevo nombre:</label>
+            <input type="text" name="new-pokemon-name" required>
+
+            <button type="submit">Actualizar</button>
+        </form>
+
+    {% elif operation == 'delete' %}
+        <h3>Baja</h3>
+
+        <form action="/abmc" method="post">
+            <input type="hidden" name="operation" value="delete">
+
+            <label>ID:</label>
+            <input type="text" name="delete-id" required>
+
+            <button type="submit">Eliminar</button>
+        </form>
+    {% endif %}
+
+</section>
+
+{% endblock %}

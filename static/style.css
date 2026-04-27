@@ -1,0 +1,187 @@
+/* Reset general */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('/static/Fondo2.jpg');
+    background-size: cover;
+    background-position: center;
+    color: #000;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 20px 0;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+header img {
+    max-width: 200px;
+}
+
+header h1 {
+    font-size: clamp(2rem, 4vw, 4rem);
+    color: #fff;
+    text-shadow: 2px 2px 5px blue;
+}
+
+/* NAV */
+nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+nav ul li a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.2em;
+    transition: 0.3s;
+}
+
+nav ul li a:hover {
+    color: yellow;
+}
+
+/* MAIN */
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+/* SECTIONS */
+section {
+    width: 100%;
+    max-width: 800px;
+    background-color: rgba(255, 255, 255, 0.92);
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    color: #000;
+}
+
+/* FORM CONTAINER */
+#form {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    margin: auto;
+    max-width: 600px;
+}
+
+/* TITULOS */ 
+#form h2 {
+    font-size: 2.2em;
+    color: yellow;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0 blue;
+}
+
+/* FORM GENERAL */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* INPUTS */
+form label {
+    font-size: 1.1em;
+    color: #333;
+}
+
+form input, form select {
+    padding: 10px;
+    font-size: 1em;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* BOTONES */
+form button {
+    background-color: #3123f5;
+    color: yellow;
+    padding: 12px;
+    font-size: 1.3em;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+form button:hover {
+    background-color: #00002f;
+}
+
+/* TABLA */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th, table td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+/* TITULO LISTA */
+#title_lista {
+    color: blue;
+}
+
+/* FOOTER */
+footer {
+    color: black;
+    padding: 20px;
+    text-align: center;
+    background-color: rgba(0, 0, 255, 0.7);
+    animation: changeColor 8s infinite;
+}
+
+footer div {
+    margin-bottom: 10px;
+}
+
+footer p {
+    font-size: 1.2em;
+}
+
+/* ANIMACIÓN FOOTER */
+@keyframes changeColor {
+    0% {
+        background-color: rgba(0, 0, 255, 0.7);
+    }
+    50% {
+        background-color: rgba(255, 255, 0, 0.7);
+    }
+    100% {
+        background-color: rgba(0, 0, 255, 0.7);
+    }
+}
+
+/* RESPONSIVE */
+@media screen and (max-width: 768px) {
+    header h1 {
+        font-size: 2rem;
+    }
+    nav ul {
+        flex-direction: column;
+        align-items: center;
+    }
+}

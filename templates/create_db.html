@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Base de Datos{% endblock %}
+
+{% block content %}
+
+<section id="form">
+    <h2>Crear la base de datos y las tablas</h2>
+
+    <form action="/create_db" method="post">
+
+        <h3>Detalles de la base de datos</h3>
+
+        <label>Nombre de la Base de Datos:</label>
+        <input type="text" name="database-name" placeholder="Ej: pokemondb" required>
+
+        <h3>Tabla</h3>
+
+        <label>Nombre de la Tabla:</label>
+        <input type="text" name="table-name" placeholder="Ej: pokemon" required>
+
+        <h3>Campos de la tabla</h3>
+
+        <div id="fields-container">
+
+            <div class="field-row">
+                <label>Nombre del Campo 1:</label>
+                <input type="text" name="field-name-1" placeholder="Ej: nombre" required>
+
+                <label>Tipo de Dato:</label>
+                <select name="field-type-1" required>
+                    <option value="VARCHAR(255)">Texto</option>
+                    <option value="INT">Número Entero</option>
+                    <option value="FLOAT">Decimal</option>
+                    <option value="DATE">Fecha</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="button" id="add-field">Agregar Campo</button>
+        <button type="submit">Crear Base de Datos</button>
+
+    </form>
+</section>
+
+<!-- JS separado (MEJOR PRÁCTICA) -->
+<script src="{{ url_for('static', filename='js/create_db.js') }}"></script>
+
+{% endblock %}
+
+<!-- <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segundo Parcial Programacion II</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <header>
+        <img src="../static/pokeapi.png" alt="Logo Pokemon">
+        <div>
+            <h1>Parcial PokeAPI</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#form">Llenar formulario</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section id="form">
+            <h2>Crear la base de datos y las tablas</h2>
+                <form action="/create_db" method="post">
+                    <h3>Detalles de la base de datos</h3>
+
+                    <label for="database-name">Nombre de la Base de Datos:</label>
+                    <input type="text" id="database-name" name="database-name" placeholder="Ej: pokemondb" required>
+                
+                    <h2>Detalles de la Tabla</h2>
+                    <label for="table-name">Nombre de la Tabla:</label>
+                    <input type="text" id="table-name" name="table-name" placeholder="Ej: pokemon" required>
+
+                    <input type="hidden" id="field-count" name="field-count" value="1">
+
+                    <div id="fields-container">
+                        <h3>Campos de la Tabla</h3>
+                        <div class="field-row">
+                            <label for="field-name-1">Nombre del Campo 1:</label>
+                            <input type="text" id="field-name-1" name="field-name-1" placeholder="Ej: nombre" required>
+                        
+                            <label for="field-type-1">Tipo de Dato:</label>
+                            <select id="field-type-1" name="field-type-1" required>
+                                <option value="VARCHAR(255)">Texto</option>
+                                <option value="INT">Número Entero</option>
+                                <option value="FLOAT">Decimal</option>
+                                <option value="DATE">Fecha</option>
+                            </select>
+                        </div>
+                    </div>
+                <button type="button" id="add-field">Agregar Campo</button>
+
+                <button type="submit">Crear Base de Datos y Tabla</button>
+            </form>
+        </section>
+    </main>
+    <footer>
+        <div>
+            <p>&copy; Copyright 2024</p>
+        </div>
+        <div>
+            <p>Designed by Agustin Chazarreta Cruz</p>
+        </div>
+        <div>
+            <p>Segundo Parcial de Programacion II</p>
+        </div>
+    </footer>
+    <script>
+        // Lógica para agregar dinámicamente más campos al formulario
+        let fieldCount = 1;
+        document.getElementById('add-field').addEventListener('click', () => {
+            fieldCount++;
+            const container = document.getElementById('fields-container');
+            const fieldRow = document.createElement('div');
+            fieldRow.classList.add('field-row');
+            fieldRow.innerHTML = `
+                <label for="field-name-${fieldCount}">Nombre del Campo ${fieldCount}:</label>
+                <input type="text" id="field-name-${fieldCount}" name="field-name-${fieldCount}" placeholder="Ej: atributo" required>
+                
+                <label for="field-type-${fieldCount}">Tipo de Dato:</label>
+                <select id="field-type-${fieldCount}" name="field-type-${fieldCount}" required>
+                    <option value="VARCHAR(255)">Texto</option>
+                    <option value="INT">Número Entero</option>
+                    <option value="FLOAT">Decimal</option>
+                    <option value="DATE">Fecha</option>
+                </select>
+            `;
+            container.appendChild(fieldRow);
+        });
+    </script>
+</body>
+</html> -->

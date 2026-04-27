@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PokeAPI App{% endblock %}</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- HEADER GLOBAL -->
+    <header>
+        <img src="{{ url_for('static', filename='pokeapi.png') }}" alt="Logo Pokemon">
+        <div>
+            <h1>Parcial PokeAPI</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/">Inicio</a></li>
+                <li><a href="/guardar_pokemon">Guardar Pokémon</a></li>
+                <li><a href="/listar_pokemon">Listar Pokémon</a></li>
+                <li><a href="/abmc">ABMC</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER GLOBAL -->
+    <footer>
+        <div>
+            <p>&copy; Copyright 2024</p>
+        </div>
+        <div>
+            <p>Designed by Agustin Chazarreta Cruz</p>
+        </div>
+        <div>
+            <p>Segundo Parcial de Programacion II</p>
+        </div>
+    </footer>
+
+</body>
+</html>
