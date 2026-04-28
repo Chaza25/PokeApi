@@ -162,6 +162,58 @@ footer p {
     font-size: 1.2em;
 }
 
+.pokedex {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.card img {
+    width: 120px;
+}
+
+.card h3 {
+    margin: 10px 0;
+    color: #333;
+}
+
+.card a {
+    text-decoration: none;
+    color: blue;
+    font-weight: bold;
+}
+
+.paginacion {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.paginacion a {
+    margin: 0 10px;
+    text-decoration: none;
+    color: blue;
+    font-weight: bold;
+}
+
+.paginacion span {
+    margin: 0 10px;
+    font-weight: bold;
+}
+
 /* ANIMACIÓN FOOTER */
 @keyframes changeColor {
     0% {

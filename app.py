@@ -102,7 +102,9 @@ def buscar_pokemon(nombre_pokemon):
             data = response.json()
             return {
                 "nombre": data["name"],
-                "url": url
+                "url": url,
+                "imagen": data["sprites"]["front_default"],
+                "tipo": data["types"][0]["type"]["name"]
             }
         return None
 
@@ -132,8 +134,8 @@ def guardar_pokemon():
 
             if pokemon:
                 try:
-                    query = f"INSERT INTO {table_name} (nombre, url) VALUES (%s, %s)"
-                    cursor.execute(query, (pokemon["nombre"], pokemon["url"]))
+                    query = f"INSERT INTO {table_name} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)"
+                    cursor.execute(query, (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"]))
                     conexion.commit()
 
                     mensaje = f"Pokémon {pokemon['nombre']} guardado con éxito"
@@ -154,10 +156,29 @@ def listar_pokemon():
         return "No hay conexión"
 
     try:
-        cursor.execute(f"SELECT * FROM {table_name}")
+        # PAGINACIÓN
+        page = request.args.get('page', 1, type=int)
+        per_page = 6
+        offset = (page - 1) * per_page
+
+        # Traer solo los necesarios
+        cursor.execute(f"SELECT * FROM {table_name} LIMIT %s OFFSET %s", (per_page, offset))
         pokemon_lista = cursor.fetchall()
 
-        return render_template('listar_pokemon.html', pokemon_lista=pokemon_lista)
+        # Total para saber si hay más páginas
+        cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
+        total = cursor.fetchone()[0]
+
+        has_next = offset + per_page < total
+        has_prev = page > 1
+
+        return render_template(
+            'listar_pokemon.html',
+            pokemon_lista=pokemon_lista,
+            page=page,
+            has_next=has_next,
+            has_prev=has_prev
+        )
 
     except mysql.connector.Error as err:
         return f"Error: {err}"
@@ -177,7 +198,7 @@ def abmc():
 
     if request.method == 'POST':
 
-        # 👉 SOLO SELECCIONAR OPERACIÓN
+        # SOLO SELECCIONAR OPERACIÓN
         if request.form.get('action') == 'select':
             operation = request.form.get('operation')
             return render_template('abmc.html', operation=operation)
@@ -196,8 +217,8 @@ def abmc():
 
             if pokemon:
                 cursor.execute(
-                    f"INSERT INTO {table_name} (nombre, url) VALUES (%s, %s)",
-                    (pokemon["nombre"], pokemon["url"])
+                    f"INSERT INTO {table_name} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)",
+                    (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"])
                 )
                 conexion.commit()
                 mensaje = f"Pokémon {pokemon['nombre']} creado correctamente"
