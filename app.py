@@ -2,91 +2,63 @@ from flask import Flask, render_template, request, redirect, url_for
 import mysql.connector
 import requests
 import re
+import os
+from dotenv import load_dotenv
 
 app = Flask(__name__)
 
+# -------------------- CARGAR ENV --------------------
+load_dotenv()
+
+DB_HOST = os.getenv("DB_HOST")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_NAME = os.getenv("DB_NAME")
+DB_TABLE = os.getenv("DB_TABLE")
+
 conexion = None
 cursor = None
-table_name = None
 
-
-# -------------------- CONEXIÓN --------------------
-@app.route('/', methods=['GET', 'POST'])
-def index():
+# -------------------- CONEXIÓN AUTOMÁTICA --------------------
+def conectar_db():
     global conexion, cursor
 
-    if request.method == 'POST':
-        host_db = request.form['host-db']
-        user_db = request.form['user-db']
-        pass_db = request.form['pass-db']
+    try:
+        conexion = mysql.connector.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD
+        )
 
-        try:
-            conexion = mysql.connector.connect(
-                host=host_db,
-                user=user_db,
-                password=pass_db
+        cursor = conexion.cursor()
+
+        # Crear DB si no existe
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
+        conexion.database = DB_NAME
+
+        # Crear tabla fija
+        cursor.execute(f"""
+            CREATE TABLE IF NOT EXISTS {DB_TABLE} (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(255),
+                url VARCHAR(255),
+                imagen VARCHAR(255),
+                tipo VARCHAR(100)
             )
-            cursor = conexion.cursor()
-            return redirect(url_for('crear_base'))
+        """)
 
-        except mysql.connector.Error as err:
-            return f"Error al conectar: {err}"
+        conexion.commit()
 
-    return render_template('index.html')
+    except mysql.connector.Error as err:
+        print("Error conexión DB:", err)
 
+# Ejecutar conexión al iniciar
+conectar_db()
 
-# -------------------- CREAR BD + TABLA --------------------
-@app.route('/create_db', methods=['GET', 'POST'])
-def crear_base():
-    global table_name
-
-    if conexion is None or cursor is None:
-        return "Primero conectate a la base de datos"
-
-    if request.method == 'POST':
-        name_db = request.form['database-name']
-        table_name = request.form['table-name']
-
-        if not re.match(r"^[a-zA-Z0-9_]+$", name_db) or not re.match(r"^[a-zA-Z0-9_]+$", table_name):
-            return "Nombre inválido"
-
-        try:
-            cursor.execute(f"DROP DATABASE IF EXISTS {name_db}")
-            cursor.execute(f"CREATE DATABASE IF NOT EXISTS {name_db}")
-            conexion.database = name_db
-
-            campos = []
-
-            for key in request.form:
-                if key.startswith("field-name-"):
-                    index = key.split("-")[-1]
-                    nombre = request.form.get(f"field-name-{index}")
-                    tipo = request.form.get(f"field-type-{index}")
-
-                    if nombre and tipo:
-                        campos.append((nombre, tipo))
-
-            if not campos:
-                return "Debe ingresar al menos un campo"
-
-            campos_sql = ", ".join([f"{c[0]} {c[1]}" for c in campos])
-
-            create_table_query = f"""
-                CREATE TABLE IF NOT EXISTS {table_name} (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    {campos_sql}
-                );
-            """
-
-            cursor.execute(create_table_query)
-            conexion.commit()
-
-            return redirect(url_for('guardar_pokemon'))
-
-        except mysql.connector.Error as err:
-            return f"Error: {err}"
-
-    return render_template('create_db.html')
+# -------------------- HOME --------------------
+@app.route('/')
+def index():
+    return redirect(url_for('listar_pokemon'))
 
 
 # -------------------- POKEAPI --------------------
@@ -116,10 +88,6 @@ def buscar_pokemon(nombre_pokemon):
 # -------------------- GUARDAR --------------------
 @app.route('/guardar_pokemon', methods=['GET', 'POST'])
 def guardar_pokemon():
-    global table_name
-
-    if conexion is None or cursor is None or table_name is None:
-        return "Error: conexión o tabla no definida"
 
     mensaje = None
     error = None
@@ -128,20 +96,18 @@ def guardar_pokemon():
         pokemon_name = request.form.get('pokemon-name')
 
         if not pokemon_name:
-            error = "Debe ingresar un nombre de Pokémon"
+            error = "Debe ingresar un nombre"
         else:
             pokemon = buscar_pokemon(pokemon_name)
 
             if pokemon:
-                try:
-                    query = f"INSERT INTO {table_name} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)"
-                    cursor.execute(query, (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"]))
-                    conexion.commit()
+                cursor.execute(
+                    f"INSERT INTO {DB_TABLE} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)",
+                    (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"])
+                )
+                conexion.commit()
 
-                    mensaje = f"Pokémon {pokemon['nombre']} guardado con éxito"
-
-                except mysql.connector.Error as err:
-                    error = f"Error DB: {err}"
+                mensaje = f"{pokemon['nombre']} guardado correctamente"
             else:
                 error = "Pokémon no encontrado"
 
@@ -152,44 +118,31 @@ def guardar_pokemon():
 @app.route('/listar_pokemon')
 def listar_pokemon():
 
-    if conexion is None or cursor is None:
-        return "No hay conexión"
+    page = request.args.get('page', 1, type=int)
+    per_page = 6
+    offset = (page - 1) * per_page
 
-    try:
-        # PAGINACIÓN
-        page = request.args.get('page', 1, type=int)
-        per_page = 6
-        offset = (page - 1) * per_page
+    cursor.execute(f"SELECT * FROM {DB_TABLE} LIMIT %s OFFSET %s", (per_page, offset))
+    pokemon_lista = cursor.fetchall()
 
-        # Traer solo los necesarios
-        cursor.execute(f"SELECT * FROM {table_name} LIMIT %s OFFSET %s", (per_page, offset))
-        pokemon_lista = cursor.fetchall()
+    cursor.execute(f"SELECT COUNT(*) FROM {DB_TABLE}")
+    total = cursor.fetchone()[0]
 
-        # Total para saber si hay más páginas
-        cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
-        total = cursor.fetchone()[0]
+    has_next = offset + per_page < total
+    has_prev = page > 1
 
-        has_next = offset + per_page < total
-        has_prev = page > 1
-
-        return render_template(
-            'listar_pokemon.html',
-            pokemon_lista=pokemon_lista,
-            page=page,
-            has_next=has_next,
-            has_prev=has_prev
-        )
-
-    except mysql.connector.Error as err:
-        return f"Error: {err}"
+    return render_template(
+        'listar_pokemon.html',
+        pokemon_lista=pokemon_lista,
+        page=page,
+        has_next=has_next,
+        has_prev=has_prev
+    )
 
 
 # -------------------- ABMC --------------------
 @app.route('/abmc', methods=['GET', 'POST'])
 def abmc():
-
-    if conexion is None or cursor is None:
-        return "No hay conexión"
 
     operation = None
     mensaje = None
@@ -198,80 +151,61 @@ def abmc():
 
     if request.method == 'POST':
 
-        # SOLO SELECCIONAR OPERACIÓN
         if request.form.get('action') == 'select':
             operation = request.form.get('operation')
             return render_template('abmc.html', operation=operation)
 
         operation = request.form.get('operation')
 
-        # -------- CREATE --------
+        # CREATE
         if operation == 'create':
+            nombre = request.form.get('pokemon-name')
 
-            pokemon_name = request.form.get('pokemon-name')
+            if nombre:
+                pokemon = buscar_pokemon(nombre)
 
-            if not pokemon_name:
-                return render_template('abmc.html', operation='create')
+                if pokemon:
+                    cursor.execute(
+                        f"INSERT INTO {DB_TABLE} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)",
+                        (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"])
+                    )
+                    conexion.commit()
+                    mensaje = "Creado correctamente"
+                else:
+                    error = "No encontrado"
 
-            pokemon = buscar_pokemon(pokemon_name)
-
-            if pokemon:
-                cursor.execute(
-                    f"INSERT INTO {table_name} (nombre, url, imagen, tipo) VALUES (%s, %s, %s, %s)",
-                    (pokemon["nombre"], pokemon["url"], pokemon["imagen"], pokemon["tipo"])
-                )
-                conexion.commit()
-                mensaje = f"Pokémon {pokemon['nombre']} creado correctamente"
-            else:
-                error = "Pokémon no encontrado"
-
-        # -------- READ --------
+        # READ
         elif operation == 'read':
-
             pokemon_id = request.form.get('pokemon-id')
 
-            if not pokemon_id:
-                return render_template('abmc.html', operation='read')
+            if pokemon_id:
+                cursor.execute(f"SELECT * FROM {DB_TABLE} WHERE id = %s", (pokemon_id,))
+                resultado = cursor.fetchone()
 
-            cursor.execute(
-                f"SELECT * FROM {table_name} WHERE id = %s",
-                (pokemon_id,)
-            )
-            resultado = cursor.fetchone()
+                if not resultado:
+                    error = "No encontrado"
 
-            if not resultado:
-                error = "No encontrado"
-
-        # -------- UPDATE --------
+        # UPDATE
         elif operation == 'update':
-
             pokemon_id = request.form.get('update-id')
             new_name = request.form.get('new-pokemon-name')
 
             if pokemon_id and new_name:
                 cursor.execute(
-                    f"UPDATE {table_name} SET nombre = %s WHERE id = %s",
+                    f"UPDATE {DB_TABLE} SET nombre = %s WHERE id = %s",
                     (new_name, pokemon_id)
                 )
                 conexion.commit()
-                mensaje = "Actualizado correctamente"
-            else:
-                error = "Faltan datos"
+                mensaje = "Actualizado"
 
-        # -------- DELETE --------
+        # DELETE
         elif operation == 'delete':
-
             pokemon_id = request.form.get('delete-id')
 
             if pokemon_id:
-                cursor.execute(
-                    f"DELETE FROM {table_name} WHERE id = %s",
-                    (pokemon_id,)
-                )
+                cursor.execute(f"DELETE FROM {DB_TABLE} WHERE id = %s", (pokemon_id,))
                 conexion.commit()
-                mensaje = "Eliminado correctamente"
-            else:
-                error = "Falta ID"
+                mensaje = "Eliminado"
 
     return render_template(
         'abmc.html',
